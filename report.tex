@@ -1,0 +1,437 @@
+\documentclass{beamer}
+
+\usetheme{Madrid}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+
+\title{From $t$-Closeness to Postrandomization via Information Theory}
+\author{Presentation based on the paper}
+\date{}
+
+\begin{document}
+
+\frame{\titlepage}
+
+%------------------------------------------------
+\begin{frame}{Motivation}
+\textbf{Goal:} Release useful data while protecting sensitive information.
+
+\textbf{Microdataset:} A dataset whose records carry information on individual respondents.
+
+\begin{itemize}
+\item Microdatasets contain following attributes:
+\begin{itemize}
+\item \textbf{Identifiers} (name, social security number, etc)
+\item \textbf{Key attributes} (age, zip, etc.)
+\item \textbf{Sensitive attributes} (disease, salary, etc.)
+\end{itemize}
+\item Publishing raw data may leak private information.
+\item Since we want to prevent confidential information from being linked to specific respondents, we will always assume that in the released data, identifiers have been removed or encrypted.
+
+\end{itemize}
+
+\textbf{Key idea of the paper:}
+
+Use \textbf{information theory} to model the privacy–distortion trade-off and achieve some sort of t-closeness computationally.
+\end{frame}
+
+%------------------------------------------
+\begin{frame}{Existing Privacy Models for anonymising data sets}
+\textbf{$k$-anonymity}
+\begin{itemize}
+\item Each group of records sharing a combination of key-attribute values contains atleast k-records in the anonymised dataset.
+\item Stops identity disclosure.
+\item \textbf{Limitation:} Attribute Disclosure
+\end{itemize}
+
+\textbf{$p$-sensitive $k$-anonymity:} 
+\begin{itemize}
+    \item Same as $k$-anonymity but requires p-distinct values for each confidential attribute in each group sharing a comnination of key-attribute values.
+    \item \textbf{Limitation:} Data Utility Loss
+\end{itemize}
+
+\textbf{$\ell$-diversity}
+\begin{itemize}
+\item Requires l sensitive values per group.
+\item \textbf{Limitation:} Similarity Attacks
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{t-closeness}
+\begin{itemize}
+\item Requires group distribution of sensitive attributes to be t-close to global distribution. (in terms of distributional notion of distance)
+\item Original t-closeness says what privacy should look like but doesnt give any optimal mechanism for it.
+\item This paper turns it into an optimisation problem and solves it using information theory.
+\end{itemize}
+
+\item \textbf{Important Note:} The notion of privacy here, is about limiting information gain from released dataset, not limiting absolute knowledge.
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Information-Theoretic Privacy Model}
+Define random variables:
+
+\begin{itemize}
+\item $W$ : sensitive attribute
+\item $X$ : observed data
+\item $\hat X$ : released/perturbed data
+\end{itemize}
+
+Then, we define two important quantities: distortion and privacy risk
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Distortion Criterion}
+Utility is measured using distortion:
+
+\[
+D = \mathbb{E}[d(X,\hat X)]
+\]
+
+Example distortion:
+
+\[
+d(X,\hat X) = (X-\hat X)^2
+\]
+
+\textbf{Interpretation}
+
+\begin{itemize}
+\item Small distortion → data remains useful
+\item Large distortion → stronger privacy but poor utility
+\end{itemize}
+\end{frame}
+
+%-----------------------------------------
+\begin{frame}{Privacy Criterion}
+    Privacy risk measured by:
+
+\[
+I(W;\hat X)
+\]
+
+\textbf{Interpretation}
+
+\begin{itemize}
+\item Mutual information measures how much observing $\hat X$ reveals about $W$ which is the risk in releasing the dataset that how much information is gained about confidential attribute when we observed the perturbed dataset.
+\item If $I(W;\hat X)=0$, $\hat X$ reveals nothing about $W$.
+\end{itemize}
+    
+\end{frame}
+
+%--------------------------------------
+\begin{frame}{Problem}
+
+\textbf{Goal:}
+Release useful data $\hat X$ while hiding sensitive information $W$.
+
+\medskip
+
+\textbf{Key conflict:}
+
+\begin{itemize}
+\item If we release the true data:
+\[
+\hat X = X
+\]
+\begin{itemize}
+\item Distortion $=0$ (perfect utility)
+\item But $\hat X$ reveals information about $W$ $\Rightarrow$ poor privacy
+\end{itemize}
+
+\medskip
+
+\item If we release completely random data:
+\[
+\hat X \perp X
+\]
+\begin{itemize}
+\item Perfect privacy ($I(W;\hat X)=0$)
+\item But distortion is very large $\Rightarrow$ useless data
+\end{itemize}
+
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Privacy–Distortion Function}
+Thus, we observe a major tradeoff between privacy and distortion. 
+\\
+\begin{itemize}
+    \item Consider \textbf{randomized} perturbation rules on the original data $X$ determined by the conditional distribution $p_{\hat X | X}$. 
+    \item We are interested in a \textbf{randomized} perturbation minimizing the privacy risk given a distortion requirement.
+\end{itemize}
+So, we need to solve the following optimization problem:
+
+\[
+R(D) =
+\inf_{p_{\hat X|X}} I(W;\hat X)
+\]
+
+subject to
+
+\[
+\mathbb{E}d(X,\hat X) \le D
+\]
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Properties of Privacy-Distortion Function}
+\textbf{Theorum 1:} The privacy–distortion function is non-increasing and convex.
+
+\textbf{1. Proof for Monotonicity}\\
+We need to show for real $D_2$ and $D_1$:
+\[
+D_2 > D_1 \Rightarrow R(D_2) \le R(D_1)
+\]
+
+This follows directly from the fact that increasing $D$ minimises the constraint of privacy risk,
+\[
+R(D) =
+\inf_{p_{\hat X|X}} I(W;\hat X)
+\]
+which means that the value can go lower or atleast remain the same. Thus $R(D)$ is non-increasing.
+\end{frame}
+
+%----------------------------------
+\begin{frame}{Properties of Privacy-Distortion Function}
+\textbf{2. Proof for Convexity}
+We need to show for p1, p2 $\epsilon  [0,1]$:
+\[
+p_\lambda = \lambda p_1 + (1-\lambda)p_2
+\]
+
+\[
+R(D_\lambda) \le \lambda R(D_1) + (1-\lambda)R(D_2)
+\]
+
+for all $\lambda \epsilon [0,1]$.
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Proof for Convexity}
+
+\begin{enumerate}
+\item Take two optimal mechanisms $p_1 = p(\hat X_1|X)$ and $p_2 = p(\hat X_2|X)$.
+\item Create a mixed mechanism:
+
+\[
+p_\lambda = \lambda p_1 + (1-\lambda)p_2
+\]
+
+\item Distortion becomes:
+
+\[
+D_\lambda = \lambda D_1 + (1-\lambda)D_2
+\]
+(since expectations are linear)
+
+\item Mixing also happens linearly for $p_{W|\hat X_{\lambda}}$.
+
+\end{enumerate}
+\end{frame}
+%----------------------
+\begin{frame}{Proof for Convexity Contd.}
+\begin{itemize}
+    \item Since the mutual information $I(W;\hat X_\lambda)$ is convex in the conditional distribution $p_{W|\hat X_{\lambda}}$:
+
+\[
+I(W;\hat X_\lambda) \le
+\lambda I(W;\hat X_1) + (1-\lambda)I(W;\hat X_2)
+\]
+\item Then, $R(D) \le I(W;\hat X_\lambda)$
+\\ $=> R(D) \le \lambda R(D_1) + (1-\lambda)R(D_2)$
+\\
+Therefore $R(D)$ is convex.
+\end{itemize}
+\end{frame}
+%-----------------------------------
+\begin{frame}{Equivalent Definition of Privacy-Distortion Function}
+\begin{itemize}
+    \item For conceptual convenience, we provide an equivalent definition for privacy-distortion function by introducing an auxiliary random variable $Q$, which serves as a randomized quantization index, a randomized quantizer $p_{Q|X}$, and a reconstruction function $\hat{x}(q)$.
+
+    \item This definition will be useful when we prove the lower boundedness of $R(D)$.
+
+    \[
+    R(D) =
+    \inf_{\substack{p_{Q|X},\, \hat{x}(q) \\
+    \mathbb{E}\, d(X,\hat{X}) \le D}}
+    I(W;Q).
+    \]
+\end{itemize}
+\end{frame}
+%-----------------------------
+\begin{frame}{How does our privacy criterion relate to t-closeness}
+\begin{itemize}
+    \item The privacy criterion mentioned here is an average measure over a divergence which is itself an average measure. This helps us in analyzing the average case. 
+
+    \item A more worst case analysis would involve something like:
+    \[
+    \max_{w} \left| \log \frac{p_{W|\hat{X}}(w|\hat{x})}{p_W(w)} \right| < \delta
+    \]
+\end{itemize}
+    
+\end{frame}
+%-------------------------------
+------
+\begin{frame}{Quadratic Gaussian Lower Bound}
+\textbf{Theorem 2:} Provided that W and X are r.v.s in euclidean
+spaces of arbitrary dimension, and that MSE is used as
+distortion measure, $R(D) \geq R_{QGLB}(D)$ for all D. In the
+special case when W and X are jointly Gaussian, the bound
+holds with equality, and the optimal solution $\Sigma$ in the
+bound and the optimal solution $\hat X$ in the privacy-distortion
+function are related by $\hat X = (I - A)X + AZ$, where $A = \Sigma \Sigma_X^{-1}$ and $Z \sim N( \mu_X, (I - A)\Sigma_X A^{-T})$ is independent of X and W
+\end{frame}
+%-----------------
+
+\begin{frame}{Proof for QGLB}
+We are given that the covariance matrix of the estimation error $W - \hat w_Q(Q)$ is given by:
+\[
+\Sigma_{W|Q} = \Sigma_W - \Sigma_{WQ} \Sigma_Q^{-1} \Sigma_{WQ}^T
+\]
+We are also given that Gaussian RVs maximize the differential entropy between all those with a fixed covariance matrix.
+\end{frame}
+
+\begin{frame}{Proof for QGLB contd.}
+Thus, we minimize:
+\[
+I(W;Q) = h(W) - h(W|Q)
+\]
+subject to some contraints. Or, equivalently maximize:
+\[
+h(W|Q) = h(W - \hat{w}_Q(Q) \mid Q)
+\]
+\[
+\le
+h(W - \hat{w}_Q(Q))
+\]
+\[
+h(Z) \le
+\frac{1}{2}
+\log\left((2\pi e)^m \det \Sigma_Z\right)
+\]
+with equality if Z is jointly Gaussian vector. Thus:
+\[
+I(W;Q)
+\ge
+h(W)
+-
+max\frac{1}{2}
+\log\left((2\pi e)^m \det \Sigma_{W|Q}\right)
+\]
+\end{frame}
+\begin{frame}{Proof for QGLB contd.}
+Now we need to show that maximizing the above is the same as:
+\[
+\text{maximize } \frac{1}{2}\log \det \left(
+\Sigma_{W|X} + \Sigma_{WX}\Sigma_X^{-1}\Sigma \Sigma_X^{-1}\Sigma_{WX}^T
+\right)
+\]
+This part of the proof requires some mathematics that we haven't learnt yet.
+\end{frame}
+
+%------------------------------------------
+\begin{frame}{QGLB contd.}
+In the case of m = n = 1, i.e. taking W and X as random scalars we get:
+\[
+R(D) \ge R_{\mathrm{QGLB}}(D)
+= h(W) - \frac{1}{2}\log\!\left(2\pi e \left(1 - (1-d)\rho_{WX}^{2}\right)\sigma_W^{2}\right)
+\]
+If MSE is used and W and X are Gaussian then the bound is tight:
+\[
+R(D) = -\frac{1}{2}\log\!\left(1 - (1-d)\rho_{WX}^{2}\right)
+\]
+This is due to the property of Gaussian variables maximizing entropy for a given covariance.
+\end{frame}
+%------------------------------
+
+%------------------------------------------------
+\begin{frame}{Optimal Perturbation}
+Optimal mechanism:
+
+\[
+\hat X = (1-d)X + Z
+\]
+
+where
+
+\begin{itemize}
+\item $Z$ is independent Gaussian noise
+\item $d$ controls distortion level
+\end{itemize}
+
+\textbf{Interpretation}
+
+\begin{itemize}
+\item $(1-d)X$ preserves useful information
+\item $Z$ hides sensitive correlations
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Mutual Information Upper Bound}
+Consider:
+\[
+X = \hat X \implies R(D) = I(W;X)
+\]
+and:
+\[
+X = \mu_ X \implies R(D) = 0
+\]
+Let $d = \frac{D}{tr\Sigma_X}$\\
+Thus, $0 \leq d \leq 1$ and using convexity of R(D):
+\[
+R(D) \leq R_{MIUB}(D) = I(W;X)(1-d)
+\]
+\end{frame}
+%-----------------------------
+\begin{frame}{Section 6: Experimental Results (Setup)}
+
+\textbf{Numerical Computation}
+\begin{itemize}
+\item The privacy-distortion function is computed via numerical optimization.
+\item A steepest-descent method is used to search for the optimal perturbation rule $p_{\hat X|X}$.
+\item As iterations increase, the optimal perturbation approaches the Gaussian structure predicted by theory.
+\end{itemize}
+
+\end{frame}
+\begin{frame}{Section 6: Experimental Results (Findings)}
+
+\textbf{Verification of Theory}
+\begin{itemize}
+\item Experiments confirm the theoretical \textit{Quadratic-Gaussian Lower Bound (QGLB)}.
+\item The optimal perturbation rule resembles a Gaussian noise addition mechanism.
+\end{itemize}
+\end{frame}
+%------------------------------------------------
+\begin{frame}{Interpretation}
+Main conceptual insights:
+
+\begin{itemize}
+\item Privacy leakage equals information revealed about sensitive attributes.
+\item Optimal anonymization adds noise selectively.
+\item Only components correlated with sensitive data require protection.
+\end{itemize}
+
+This provides a principled framework for designing privacy mechanisms.
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}{Conclusion}
+Contributions of the paper:
+
+\begin{itemize}
+\item Introduces an information-theoretic formulation of privacy.
+\item Connects database privacy to rate–distortion theory.
+\item Derives optimal perturbation mechanisms.
+\item Shows Gaussian noise mechanisms are optimal in the quadratic Gaussian case.
+\end{itemize}
+\end{frame}
+
+\end{document}
